@@ -1,5 +1,5 @@
 // Sổ tay bệnh tim mạch thường gặp – đọc offline
-const CACHE = 'sotay-benhtimmach-v1';
+const CACHE = 'sotay-benhtimmach-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.includes('/tai/')) return;  // tệp tải: để trình duyệt tự lấy, không ghi đè trang đã lưu
   // Trang sổ tay: lấy bản mới khi có mạng, mất mạng thì dùng bản đã lưu
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); return r; })
